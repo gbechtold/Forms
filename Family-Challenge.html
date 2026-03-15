@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hygiene & Gesundheits-Challenge Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style id="colorSchemeStyle"></style>
+<style>
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===== CSS VARS ===== */
+:root {
+  --daily-bg: #FFF0F0; --daily-border: #FF6B6B; --daily-title: #D63031; --daily-badge: #FF6B6B;
+  --weekly-bg: #FFF4E0; --weekly-border: #FF9F43; --weekly-title: #E17320; --weekly-badge: #FF9F43;
+  --monthly-bg: #E8F8E8; --monthly-border: #26de81; --monthly-title: #20A060; --monthly-badge: #26de81;
+  --quarterly-bg: #E8F4FF; --quarterly-border: #4ECDC4; --quarterly-title: #00898A; --quarterly-badge: #4ECDC4;
+  --yearly-bg: #F3EEFF; --yearly-border: #A29BFE; --yearly-title: #6C5CE7; --yearly-badge: #A29BFE;
+  --blue-bg: #E8F0FF; --blue-border: #4A90E2; --blue-title: #1a5fa8; --blue-badge: #4A90E2;
+  --pink-bg: #FFF0F8; --pink-border: #E84393; --pink-title: #b5006e; --pink-badge: #E84393;
+  --teal-bg: #E0FAF5; --teal-border: #00B894; --teal-title: #007a60; --teal-badge: #00B894;
+}
+
+/* ===== APP SHELL ===== */
+body { font-family: 'Nunito', sans-serif; background: #f0f2f5; min-height: 100vh; }
+
+/* ===== APP BAR ===== */
+#appbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 0 20px;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  gap: 12px;
+}
+.ab-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 17px; color: white; white-space: nowrap;
+}
+.ab-brand span { font-size: 22px; }
+.ab-center { display: flex; gap: 6px; align-items: center; flex: 1; justify-content: center; flex-wrap: wrap; }
+.ab-right { display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 12px;
+  transition: all 0.15s; white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.btn:active { transform: translateY(0); }
+.btn-ghost { background: rgba(255,255,255,0.1); color: white; }
+.btn-ghost:hover { background: rgba(255,255,255,0.2); }
+.btn-primary { background: linear-gradient(135deg, #FF6B6B, #FF8E53); color: white; box-shadow: 0 2px 8px rgba(255,107,107,0.4); }
+.btn-success { background: linear-gradient(135deg, #26de81, #20A060); color: white; box-shadow: 0 2px 8px rgba(38,222,129,0.4); }
+.btn-info { background: linear-gradient(135deg, #4ECDC4, #00898A); color: white; box-shadow: 0 2px 8px rgba(78,205,196,0.4); }
+.btn-purple { background: linear-gradient(135deg, #A29BFE, #6C5CE7); color: white; box-shadow: 0 2px 8px rgba(108,92,231,0.4); }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+.btn-xs { padding: 2px 7px; font-size: 10px; border-radius: 12px; }
+
+.mode-indicator {
+  background: rgba(255,255,255,0.1); border-radius: 20px;
+  padding: 4px 12px; color: rgba(255,255,255,0.7); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.mode-indicator.edit-active { background: rgba(255,107,107,0.3); color: #FF6B6B; }
+
+/* ===== MAIN CONTENT ===== */
+#main { padding-top: 56px; }
+
+/* ===== EDIT TOOLBAR BELOW APPBAR ===== */
+#editToolbar {
+  background: white;
+  border-bottom: 2px solid #eee;
+  padding: 8px 20px;
+  display: none;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+#editToolbar.visible { display: flex; }
+.toolbar-group { display: flex; gap: 6px; align-items: center; }
+.toolbar-divider { width: 1px; height: 24px; background: #ddd; }
+.toolbar-label { font-size: 10px; font-weight: 700; color: #999; letter-spacing: 0.5px; text-transform: uppercase; }
+
+/* ===== DOCUMENT WRAPPER ===== */
+#docWrapper {
+  padding: 24px 16px 40px;
+  display: flex; justify-content: center;
+}
+#docScale {
+  width: 100%;
+  max-width: 1100px;
+}
+
+/* ===== THE DOCUMENT ===== */
+#doc {
+  background: white;
+  border-radius: 16px;
+  padding: 10mm;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  font-size: 8.5pt;
+  color: #1a1a2e;
+  position: relative;
+}
+
+/* ===== HEADER ===== */
+.doc-header {
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53, #FFD93D);
+  border-radius: 14px;
+  padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+  box-shadow: 3px 3px 0 #cc4a2a;
+  position: relative;
+}
+.doc-header-left { flex: 1; }
+.doc-header-title {
+  font-family: 'Fredoka One', cursive; font-size: 20pt;
+  color: white; text-shadow: 2px 2px 0 rgba(0,0,0,0.12);
+}
+.doc-header-title[contenteditable="true"]:focus { outline: 2px dashed rgba(255,255,255,0.6); border-radius: 4px; }
+.doc-header-sub { font-size: 8pt; color: rgba(255,255,255,0.9); font-weight: 700; margin-top: 2px; }
+.doc-header-sub[contenteditable="true"]:focus { outline: 2px dashed rgba(255,255,255,0.6); border-radius: 4px; }
+.doc-header-badge { background: white; border-radius: 50%; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; box-shadow: 2px 2px 0 rgba(0,0,0,0.1); cursor: pointer; }
+
+/* ===== PERSONS BAR ===== */
+.persons-bar {
+  display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap;
+}
+.persons-bar-label { font-weight: 900; font-size: 7.5pt; color: #555; white-space: nowrap; min-width: 65px; }
+.person-slot {
+  flex: 1; min-width: 80px;
+  border: 2px dashed #bbb; border-radius: 8px;
+  padding: 3px 8px; font-size: 7.5pt; font-weight: 700;
+  color: #555; text-align: center; background: #fafafa;
+  position: relative;
+}
+.person-slot[contenteditable="true"] { cursor: text; color: #333; }
+.person-slot[contenteditable="true"]:focus { outline: none; border-color: #FF6B6B; background: #fff; }
+.person-delete {
+  display: none; position: absolute; top: -6px; right: -6px;
+  width: 16px; height: 16px; background: #FF6B6B; color: white;
+  border-radius: 50%; font-size: 10px; border: none; cursor: pointer;
+  align-items: center; justify-content: center; font-weight: 900;
+  line-height: 1;
+}
+.edit-mode .person-slot:hover .person-delete { display: flex; }
+.month-slot {
+  border: 2px dashed #bbb; border-radius: 8px;
+  padding: 3px 10px; font-size: 7.5pt; font-weight: 700; color: #888;
+  background: #fafafa; min-width: 90px;
+}
+.month-slot[contenteditable="true"]:focus { outline: none; border-color: #FF6B6B; }
+
+/* ===== GRID ===== */
+.doc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 7px;
+}
+
+/* ===== SECTION ===== */
+.doc-section {
+  border-radius: 12px; padding: 8px 10px;
+  border: 2.5px solid; position: relative;
+  transition: box-shadow 0.15s;
+}
+.doc-section.full-width { grid-column: 1 / -1; }
+
+/* Edit mode section hover */
+.edit-mode .doc-section:hover { box-shadow: 0 0 0 2px #FF6B6B; }
+.section-edit-bar {
+  display: none; position: absolute; top: -14px; right: 6px;
+  gap: 3px; z-index: 10;
+}
+.edit-mode .doc-section:hover .section-edit-bar { display: flex; }
+.seb-btn {
+  padding: 2px 6px; border-radius: 8px; border: none; cursor: pointer;
+  font-size: 9px; font-weight: 700; font-family: 'Nunito', sans-serif;
+  white-space: nowrap;
+}
+.seb-del { background: #FF6B6B; color: white; }
+.seb-wide { background: #4ECDC4; color: white; }
+.seb-narrow { background: #A29BFE; color: white; }
+.seb-up { background: #fdcb6e; color: #333; }
+.seb-down { background: #fdcb6e; color: #333; }
+
+/* Section color themes */
+.theme-daily { background: var(--daily-bg); border-color: var(--daily-border); }
+.theme-daily .sec-header { border-color: var(--daily-border); }
+.theme-daily .sec-title { color: var(--daily-title); }
+.theme-daily .sec-freq { background: var(--daily-badge); color: white; }
+.theme-daily .cb { border-color: var(--daily-border); }
+
+.theme-weekly { background: var(--weekly-bg); border-color: var(--weekly-border); }
+.theme-weekly .sec-header { border-color: var(--weekly-border); }
+.theme-weekly .sec-title { color: var(--weekly-title); }
+.theme-weekly .sec-freq { background: var(--weekly-badge); color: white; }
+.theme-weekly .cb { border-color: var(--weekly-border); }
+
+.theme-monthly { background: var(--monthly-bg); border-color: var(--monthly-border); }
+.theme-monthly .sec-header { border-color: var(--monthly-border); }
+.theme-monthly .sec-title { color: var(--monthly-title); }
+.theme-monthly .sec-freq { background: var(--monthly-badge); color: white; }
+.theme-monthly .cb { border-color: var(--monthly-border); }
+
+.theme-quarterly { background: var(--quarterly-bg); border-color: var(--quarterly-border); }
+.theme-quarterly .sec-header { border-color: var(--quarterly-border); }
+.theme-quarterly .sec-title { color: var(--quarterly-title); }
+.theme-quarterly .sec-freq { background: var(--quarterly-badge); color: white; }
+.theme-quarterly .cb { border-color: var(--quarterly-border); }
+
+.theme-yearly { background: var(--yearly-bg); border-color: var(--yearly-border); }
+.theme-yearly .sec-header { border-color: var(--yearly-border); }
+.theme-yearly .sec-title { color: var(--yearly-title); }
+.theme-yearly .sec-freq { background: var(--yearly-badge); color: white; }
+.theme-yearly .cb { border-color: var(--yearly-border); }
+
+.theme-blue { background: var(--blue-bg); border-color: var(--blue-border); }
+.theme-blue .sec-header { border-color: var(--blue-border); }
+.theme-blue .sec-title { color: var(--blue-title); }
+.theme-blue .sec-freq { background: var(--blue-badge); color: white; }
+.theme-blue .cb { border-color: var(--blue-border); }
+
+.theme-pink { background: var(--pink-bg); border-color: var(--pink-border); }
+.theme-pink .sec-header { border-color: var(--pink-border); }
+.theme-pink .sec-title { color: var(--pink-title); }
+.theme-pink .sec-freq { background: var(--pink-badge); color: white; }
+.theme-pink .cb { border-color: var(--pink-border); }
+
+.theme-teal { background: var(--teal-bg); border-color: var(--teal-border); }
+.theme-teal .sec-header { border-color: var(--teal-border); }
+.theme-teal .sec-title { color: var(--teal-title); }
+.theme-teal .sec-freq { background: var(--teal-badge); color: white; }
+.theme-teal .cb { border-color: var(--teal-border); }
+
+:root {
+  --sunshine-bg: #FFFDE7; --sunshine-border: #F9C01A; --sunshine-title: #B8860B; --sunshine-badge: #F9C01A;
+}
+.theme-sunshine { background: var(--sunshine-bg); border-color: var(--sunshine-border); }
+.theme-sunshine .sec-header { border-color: var(--sunshine-border); }
+.theme-sunshine .sec-title { color: var(--sunshine-title); }
+.theme-sunshine .sec-freq { background: var(--sunshine-badge); color: #5a3e00; }
+.theme-sunshine .cb { border-color: var(--sunshine-border); }
+
+/* ===== SECTION HEADER ===== */
+.sec-header { display: flex; align-items: center; gap: 5px; margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1.5px solid; }
+.sec-icon { font-size: 13pt; cursor: pointer; }
+.sec-title { font-family: 'Fredoka One', cursive; font-size: 11pt; letter-spacing: 0.3px; flex: 1; }
+.sec-title[contenteditable="true"]:focus { outline: 1px dashed currentColor; border-radius: 3px; padding: 0 2px; }
+.sec-freq { font-size: 6.5pt; font-weight: 700; padding: 1px 6px; border-radius: 20px; white-space: nowrap; }
+.sec-freq[contenteditable="true"]:focus { outline: 1px dashed white; border-radius: 3px; }
+
+/* ===== TASKS WRAPPER ===== */
+.tasks-inner { display: grid; grid-template-columns: 1fr; gap: 1px; }
+.full-width .tasks-inner { grid-template-columns: 1fr 1fr 1fr; gap: 2px; }
+
+/* ===== MENTAL TASK HIGHLIGHT ===== */
+.task-mental {
+  background: linear-gradient(90deg, rgba(253,203,110,0.18) 0%, rgba(162,155,254,0.13) 100%);
+  border-radius: 5px;
+  border-left: 2.5px solid #FDCB6E;
+  padding-left: 4px !important;
+  margin-bottom: 2px;
+}
+.task-mental + .task-mental { margin-top: 0; }
+.task-mental + .task-row:not(.task-mental),
+.task-row:not(.task-mental) + .task-mental { margin-top: 3px; }
+.task-mental .task-name { color: #7d5a00; }
+
+/* ===== TASK ROW ===== */
+.task-row {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 2px; position: relative; border-radius: 4px;
+  min-height: 16px;
+}
+.edit-mode .task-row:hover { background: rgba(0,0,0,0.04); }
+.task-emoji { font-size: 9pt; width: 15px; text-align: center; flex-shrink: 0; cursor: pointer; }
+.task-name { flex: 1; font-size: 7.5pt; font-weight: 600; }
+.task-name[contenteditable="true"]:focus { outline: none; background: rgba(0,0,0,0.04); border-radius: 3px; padding: 0 2px; }
+.checkboxes { display: flex; gap: 2px; flex-shrink: 0; }
+.cb { width: 11px; height: 11px; border: 1.5px solid; border-radius: 3px; flex-shrink: 0; }
+.task-del-btn {
+  display: none; background: #FF6B6B; color: white; border: none; border-radius: 50%;
+  width: 14px; height: 14px; cursor: pointer; font-size: 9px; font-weight: 900;
+  align-items: center; justify-content: center; flex-shrink: 0; line-height: 1;
+}
+.edit-mode .task-row:hover .task-del-btn { display: flex; }
+
+/* ===== ADD TASK BUTTON ===== */
+.add-task-btn {
+  display: none; width: 100%; margin-top: 4px;
+  border: 1.5px dashed #ccc; border-radius: 8px; background: none;
+  color: #aaa; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 8pt;
+  padding: 4px; cursor: pointer; transition: all 0.15s;
+  grid-column: 1 / -1;
+}
+.add-task-btn:hover { border-color: #FF6B6B; color: #FF6B6B; background: rgba(255,107,107,0.04); }
+.edit-mode .add-task-btn { display: block; }
+
+/* ===== POINTS STRIP ===== */
+.points-strip {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE, #4ECDC4);
+  border-radius: 10px; padding: 6px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  color: white; gap: 10px;
+}
+.ps-title { font-family: 'Fredoka One', cursive; font-size: 9pt; }
+.ps-sub { font-size: 6.5pt; margin-top: 2px; opacity: 0.9; }
+.ps-right { text-align: right; }
+.ps-win { font-size: 6.5pt; font-weight: 700; opacity: 0.9; }
+.ps-hint { font-size: 6pt; margin-top: 2px; opacity: 0.8; }
+
+/* ===== DOC FOOTER ===== */
+.doc-footer { text-align: center; font-size: 6pt; color: #bbb; margin-top: 6px; font-weight: 600; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 2000; display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: 20px; padding: 28px;
+  max-width: 480px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: modalIn 0.2s ease;
+}
+@keyframes modalIn { from { transform: scale(0.95) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.modal-title { font-family: 'Fredoka One', cursive; font-size: 18pt; margin-bottom: 16px; color: #1a1a2e; }
+.modal-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.modal-input {
+  flex: 1; padding: 8px 12px; border: 2px solid #eee; border-radius: 10px;
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 600;
+  outline: none; transition: border-color 0.15s;
+}
+.modal-input:focus { border-color: #FF6B6B; }
+.modal-label { font-size: 11px; font-weight: 700; color: #888; margin-bottom: 6px; display: block; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.modal-del-btn { background: #fff0f0; color: #FF6B6B; border: 2px solid #FF6B6B; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 12px; }
+
+/* Emoji picker inline */
+.emoji-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.emoji-opt { font-size: 18px; cursor: pointer; padding: 4px; border-radius: 8px; border: 2px solid transparent; transition: all 0.1s; }
+.emoji-opt:hover, .emoji-opt.selected { background: #fff0f0; border-color: #FF6B6B; transform: scale(1.2); }
+
+/* Theme picker */
+.theme-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.theme-opt {
+  padding: 5px 12px; border-radius: 20px; cursor: pointer;
+  font-size: 11px; font-weight: 700; border: 2.5px solid transparent;
+  transition: transform 0.1s;
+}
+.theme-opt:hover { transform: scale(1.05); }
+.theme-opt.selected { border-color: #1a1a2e !important; transform: scale(1.08); }
+
+/* ===== ADD SECTION PANEL ===== */
+.section-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.section-preset {
+  border: 2px solid #eee; border-radius: 12px; padding: 10px;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+  font-family: 'Nunito', sans-serif;
+}
+.section-preset:hover { border-color: #FF6B6B; background: #fff8f8; transform: translateY(-1px); }
+.section-preset-icon { font-size: 20px; margin-bottom: 4px; }
+.section-preset-name { font-size: 10px; font-weight: 700; color: #555; }
+
+/* ===== EDIT MODE HINT ===== */
+.edit-hint {
+  display: none; text-align: center; padding: 8px;
+  font-size: 9px; color: #aaa; font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.edit-mode .edit-hint { display: block; }
+
+/* ===== COLOR SCHEME OVERRIDES (applied via JS) ===== */
+/* Theme templates inject CSS variable overrides into #colorSchemeStyle */
+
+/* ===== COLOR SCHEME MODAL ===== */
+.scheme-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.scheme-card {
+  border-radius: 12px; padding: 10px 8px; cursor: pointer; text-align: center;
+  border: 2.5px solid rgba(0,0,0,0.08); transition: all 0.15s; position: relative;
+}
+.scheme-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.scheme-card.active { border-color: #1a1a2e !important; box-shadow: 0 0 0 2px #1a1a2e; }
+.scheme-card.active::after {
+  content: "✓"; position: absolute; top: -8px; right: -8px;
+  background: #1a1a2e; color: white; border-radius: 50%;
+  width: 18px; height: 18px; font-size: 10px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.scheme-swatches { display: flex; gap: 3px; justify-content: center; margin-bottom: 5px; }
+.scheme-swatch { width: 14px; height: 14px; border-radius: 50%; }
+.scheme-name { font-size: 10px; font-weight: 800; }
+.scheme-desc { font-size: 8px; color: #888; margin-top: 1px; }
+
+/* Suggestions */
+.suggestions-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
+.suggestions-list::-webkit-scrollbar { width: 4px; }
+.suggestions-list::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 4px; }
+.suggestions-list::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+.suggestion-item {
+  display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  border-radius: 8px; border: 1.5px solid #eee; cursor: pointer;
+  background: #fafafa; transition: all 0.12s; font-size: 11px; font-weight: 600;
+}
+.suggestion-item:hover { background: #fff8f0; border-color: #FF9F43; transform: translateX(2px); }
+.suggestion-item.used { opacity: 0.4; pointer-events: none; text-decoration: line-through; }
+.suggestion-emoji { font-size: 14px; flex-shrink: 0; }
+.suggestion-name { flex: 1; color: #333; }
+.suggestion-add { font-size: 12px; color: #aaa; flex-shrink: 0; }
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body { background: white; }
+  #appbar, #editToolbar, .section-edit-bar, .add-task-btn,
+  .task-del-btn, .person-delete, .seb-btn, .edit-hint { display: none !important; }
+  #main { padding-top: 0; }
+  #docWrapper { padding: 0; }
+  #doc { box-shadow: none; border-radius: 0; padding: 0; font-size: 8pt; }
+  #docScale { max-width: none; }
+  .doc-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .doc-section[contenteditable], .sec-title[contenteditable],
+  .task-name[contenteditable], .sec-freq[contenteditable],
+  .doc-header-title[contenteditable], .doc-header-sub[contenteditable],
+  .person-slot[contenteditable], .month-slot[contenteditable] {
+    outline: none !important;
+  }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .doc-grid { grid-template-columns: 1fr 1fr !important; }
+  .full-width .tasks-inner { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 600px) {
+  .doc-grid { grid-template-columns: 1fr !important; }
+  .full-width .tasks-inner { grid-template-columns: 1fr !important; }
+  .doc-section.full-width { grid-column: 1 !important; }
+  .points-strip { grid-column: 1 !important; }
+}
+
+/* ===== COLUMN HEADER OVERRIDE for fullwidth ===== */
+.tasks-col-header {
+  display: none;
+  font-size: 6pt; font-weight: 900; color: #999; text-align: right;
+  padding-right: 2px; margin-bottom: 2px; grid-column: 1 / -1;
+}
+</style>
+</head>
+<body>
+
+<!-- APP BAR -->
+<div id="appbar">
+  <div class="ab-brand"><span>🏆</span> Challenge Editor</div>
+  <div class="ab-center" id="abCenter">
+    <span class="mode-indicator" id="modeIndicator">VORSCHAU</span>
+  </div>
+  <div class="ab-right">
+    <button class="btn btn-ghost btn-sm" id="btnToggleEdit">✏️ Bearbeiten</button>
+    <button class="btn btn-primary btn-sm" id="btnPrint">🖨️ Drucken</button>
+  </div>
+</div>
+
+<!-- EDIT TOOLBAR -->
+<div id="editToolbar">
+  <span class="toolbar-label">Hinzufügen:</span>
+  <div class="toolbar-group">
+    <button class="btn btn-success btn-sm" id="btnAddSection">＋ Sektion</button>
+    <button class="btn btn-info btn-sm" id="btnManagePersons">👥 Personen</button>
+    <button class="btn btn-purple btn-sm" id="btnColorScheme">🎨 Farbschema</button>
+  </div>
+  <div class="toolbar-divider"></div>
+  <span class="toolbar-label">Tipp:</span>
+  <span style="font-size:11px; color:#888; font-weight:600;">Klicke auf Texte um sie zu bearbeiten · Hover über Aufgaben/Sektionen für Optionen</span>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+<div id="docWrapper">
+<div id="docScale">
+
+<div class="edit-hint">✏️ Editiermodus aktiv – Hover über Sektionen und Aufgaben für Bearbeitungsoptionen</div>
+
+<!-- THE DOCUMENT -->
+<div id="doc">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-header-left">
+      <div class="doc-header-title" id="docTitle" spellcheck="false">KÖRPER · GEIST · FAMILIE – CHALLENGE 🏆</div>
+      <div class="doc-header-sub" id="docSubtitle" spellcheck="false">Gesundheit, Pflege &amp; positives Denken – gemeinsam stärker jeden Tag!</div>
+    </div>
+    <div class="doc-header-badge" id="headerBadge" title="Emoji ändern">🌟</div>
+  </div>
+
+  <!-- PERSONS BAR -->
+  <div class="persons-bar" id="personsBar"></div>
+
+  <!-- GRID -->
+  <div class="doc-grid" id="docGrid"></div>
+
+  <!-- FOOTER -->
+  <div class="doc-footer">Gedruckt für die Familie · Regelmäßig abhaken · Gesundheit ist kein Zufall 💪</div>
+
+</div><!-- /doc -->
+</div><!-- /docScale -->
+</div><!-- /docWrapper -->
+</div><!-- /main -->
+
+<!-- MODAL: Add / Edit Task -->
+<div class="modal-overlay" id="modalAddTask">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-title" id="addTaskModalTitle">＋ Neue Aufgabe</div>
+
+    <!-- Suggestions (only shown when adding, not editing) -->
+    <div id="addTaskSuggestionsWrap">
+      <label class="modal-label">💡 Vorschläge für diesen Block <span style="color:#aaa;font-weight:600;font-size:9px;">– klicken zum Übernehmen</span></label>
+      <div class="suggestions-list" id="addTaskSuggestionsList"></div>
+    </div>
+
+    <label class="modal-label" id="addTaskOrLabel" style="text-align:center;color:#bbb;">— oder eigene Aufgabe eingeben —</label>
+
+    <label class="modal-label">Emoji</label>
+    <div class="emoji-grid" id="addTaskEmojiGrid"></div>
+
+    <label class="modal-label">Aufgabenname</label>
+    <div class="modal-row">
+      <input class="modal-input" id="addTaskNameInput" placeholder="z.B. Vitamin D einnehmen"
+        onkeydown="if(event.key==='Enter') submitAddTask()" />
+    </div>
+
+    <label class="modal-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px;">
+      <input type="checkbox" id="addTaskMentalCheck" style="width:15px;height:15px;accent-color:#FDCB6E;">
+      <span>Mentale Aufgabe <span style="font-size:10px;color:#aaa;font-weight:600;">(goldener Hintergrund)</span></span>
+    </label>
+
+    <div class="modal-footer" style="margin-top:16px;">
+      <button class="btn btn-ghost" onclick="closeModal('modalAddTask')" style="color:#555">Abbrechen</button>
+      <button class="btn btn-success" id="addTaskSubmitBtn" onclick="submitAddTask()">Hinzufügen</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Color Scheme -->
+<div class="modal-overlay" id="modalColorScheme">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">🎨 Farbschema wählen</div>
+    <p style="font-size:12px;color:#888;margin-bottom:16px;font-weight:600;">Das Schema ändert alle Sektionsfarben gleichzeitig. Einzelne Sektionen bleiben anpassbar.</p>
+    <div class="scheme-grid" id="schemeGrid"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalColorScheme')" style="color:#555">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Section -->
+<div class="modal-overlay" id="modalAddSection">
+  <div class="modal">
+    <div class="modal-title">＋ Neue Sektion</div>
+    <div class="section-select-grid" id="sectionPresets"></div>
+    <div style="font-size:11px;font-weight:700;color:#aaa;text-align:center;margin-bottom:12px;">— oder eigene erstellen —</div>
+    <label class="modal-label">Icon</label>
+    <div class="emoji-grid" id="newSecEmojiGrid"></div>
+    <label class="modal-label">Titel</label>
+    <div class="modal-row"><input class="modal-input" id="newSecTitle" placeholder="z.B. Monatlich" /></div>
+    <label class="modal-label">Häufigkeit / Punkte</label>
+    <div class="modal-row"><input class="modal-input" id="newSecFreq" placeholder="z.B. 1x/Monat · 5 Pkt" /></div>
+    <label class="modal-label">Farbe</label>
+    <div class="theme-grid" id="newSecThemeGrid"></div>
+    <label class="modal-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+      <input type="checkbox" id="newSecFullWidth" style="width:14px;height:14px;"> Volle Breite (über alle Spalten)
+    </label>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalAddSection')" style="color:#555">Abbrechen</button>
+      <button class="btn btn-success" id="btnCreateSection">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Manage Persons -->
+<div class="modal-overlay" id="modalPersons">
+  <div class="modal">
+    <div class="modal-title">👥 Personen verwalten</div>
+    <p style="font-size:12px;color:#888;margin-bottom:14px;font-weight:600;">Namen bearbeiten, Personen hinzufügen oder entfernen (max. 6)</p>
+    <div id="personsList"></div>
+    <div class="modal-footer">
+      <button class="btn btn-success btn-sm" id="btnAddPerson">＋ Person hinzufügen</button>
+      <button class="btn btn-primary" onclick="closeModal('modalPersons')">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Emoji Picker for badge -->
+<div class="modal-overlay" id="modalBadge">
+  <div class="modal" style="max-width:340px">
+    <div class="modal-title">🎨 Header-Emoji</div>
+    <div class="emoji-grid" id="badgeEmojiGrid"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalBadge')" style="color:#555">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Edit Section -->
+<div class="modal-overlay" id="modalEditSection">
+  <div class="modal">
+    <div class="modal-title">⚙️ Sektion bearbeiten</div>
+    <label class="modal-label">Icon</label>
+    <div class="emoji-grid" id="editSecEmojiGrid"></div>
+    <label class="modal-label">Farbe</label>
+    <div class="theme-grid" id="editSecThemeGrid"></div>
+    <div class="modal-footer">
+      <button class="modal-del-btn" id="btnDeleteSection">🗑 Sektion löschen</button>
+      <button class="btn btn-ghost" onclick="closeModal('modalEditSection')" style="color:#555">Abbrechen</button>
+      <button class="btn btn-success" id="btnSaveSection">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+let state = {
+  title: "HYGIENE & GESUNDHEITS-CHALLENGE 🏆",
+  subtitle: "Wer bleibt am konsequentesten dran? Punkte sammeln, Gewinner kürt Familie!",
+  badgeEmoji: "🌟",
+  persons: ["Person 1", "Person 2", "Person 3", "Person 4"],
+  month: "Monat: ___________",
+  sections: [
+    {
+      id: "s1", icon: "☀️", title: "Täglich", freq: "Jeden Tag · 1 Pkt",
+      theme: "daily", fullWidth: false,
+      tasks: [
+        { id: "t0a", emoji: "🙏", name: "3 Dinge notieren, für die ich dankbar bin", mental: true },
+        { id: "t0b", emoji: "💛", name: "Eine nette Geste für jemanden tun", mental: true },
+        { id: "t0c", emoji: "🌅", name: "Den Tag mit einem positiven Vorsatz beginnen", mental: true },
+        { id: "t0d", emoji: "🦋", name: "Einen negativen Gedanken bewusst umformulieren", mental: true },
+        { id: "t1", emoji: "🪥", name: "Zähne putzen (morgens, mittags, abends)" },
+        { id: "t2", emoji: "🧼", name: "Hände waschen (nach WC, vor Essen)" },
+        { id: "t3", emoji: "💧", name: "Gesicht waschen" },
+        { id: "t4", emoji: "💨", name: "Deodorant" },
+        { id: "t5", emoji: "🥤", name: "Mind. 1,5 L Wasser trinken" },
+        { id: "t6", emoji: "😴", name: "Schlafzeit einhalten (<24 Uhr)" },
+        { id: "t7", emoji: "🏃", name: "Mind. 30 Min. Bewegung / Spaziergang" },
+      ]
+    },
+    {
+      id: "s2", icon: "📅", title: "Wöchentlich", freq: "1x/Woche · 2 Pkt",
+      theme: "weekly", fullWidth: false,
+      tasks: [
+        { id: "t0e", emoji: "💬", name: "Jemanden ehrlich loben oder ermutigen", mental: true },
+        { id: "t0f", emoji: "❤️", name: "Zeit mit einer wichtigen Person bewusst genießen", mental: true },
+        { id: "t0g", emoji: "📓", name: "Wochenerfolge & schöne Momente aufschreiben", mental: true },
+        { id: "t0h", emoji: "🌿", name: "Etwas Neues ausprobieren oder lernen", mental: true },
+        { id: "t8", emoji: "🚿", name: "Intensiv duschen inkl. Haare" },
+        { id: "t9", emoji: "🧴", name: "Körperpflege / Hautcreme" },
+        { id: "t10", emoji: "👂", name: "Ohren äußerlich reinigen" },
+        { id: "t11", emoji: "🧵", name: "Zahnseide benutzen" },
+        { id: "t12", emoji: "🦷", name: "Zahngel / Fluoridgel anwenden" },
+        { id: "t13", emoji: "🪟", name: "Schlafzimmer stoßlüften" },
+        { id: "t14", emoji: "🧘", name: "Sport-Session >45 Min. (Krafttraining etc.)" },
+      ]
+    },
+    {
+      id: "s3", icon: "🗓️", title: "Monatlich", freq: "1x/Monat · 5 Pkt",
+      theme: "monthly", fullWidth: false,
+      tasks: [
+        { id: "t0i", emoji: "✍️", name: "Positives des Monats aufschreiben", mental: true },
+        { id: "t0j", emoji: "🤝", name: "Eine Beziehung aktiv pflegen (Brief, Treffen)", mental: true },
+        { id: "t0k", emoji: "🌈", name: "Perspektivwechsel: Was würde jemand anderes sehen?", mental: true },
+        { id: "t0l", emoji: "🎯", name: "Ein kleines Ziel setzen und den Fortschritt feiern", mental: true },
+        { id: "t15", emoji: "✂️", name: "Fingernägel schneiden & feilen" },
+        { id: "t16", emoji: "🦶", name: "Fußnägel schneiden" },
+        { id: "t17", emoji: "💇", name: "Haare schneiden / Trim" },
+        { id: "t18", emoji: "🫧", name: "Zunge reinigen / Zungenreiniger" },
+        { id: "t19", emoji: "🧴", name: "Pflegeprodukte prüfen / nachkaufen" },
+        { id: "t20", emoji: "🛏️", name: "Bett frisch beziehen" },
+        { id: "t21", emoji: "🔍", name: "Selbst-Check: Haut, Zähne, Lymphknoten" },
+      ]
+    },
+    {
+      id: "s4", icon: "🔄", title: "Quartalsweise", freq: "4x/Jahr · 10 Pkt",
+      theme: "quarterly", fullWidth: true,
+      tasks: [
+        { id: "t0m", emoji: "🌟", name: "Eigene Stärken bewusst würdigen & aufschreiben", mental: true },
+        { id: "t0n", emoji: "🎯", name: "Persönliche Ziele reflektieren & neu setzen", mental: true },
+        { id: "t0o", emoji: "🤝", name: "Jemandem vergeben oder aufrichtig Dank aussprechen", mental: true },
+        { id: "t22", emoji: "🦷", name: "Zahnarzt-Termin eintragen" },
+        { id: "t23", emoji: "🛁", name: "Tiefenreinigung: Intimbereich, Falten" },
+      ]
+    },
+    {
+      id: "s5", icon: "🏥", title: "Jährliche Gesundheits-Checks", freq: "1x/Jahr · 20 Pkt · Pflicht!",
+      theme: "yearly", fullWidth: true,
+      tasks: [
+        { id: "t0p", emoji: "🌱", name: "Persönliches Wachstum der letzten 12 Monate beschreiben", mental: true },
+        { id: "t0q", emoji: "❤️", name: "Wichtigste Beziehungen bewusst stärken & pflegen", mental: true },
+        { id: "t0r", emoji: "🎖️", name: "Einen Vorsatz für innere Stärke & Haltung formulieren", mental: true },
+        { id: "t0s", emoji: "🌟", name: "Jahresrückblick: Was lief gut, was lasse ich los?", mental: true },
+        { id: "t24", emoji: "🩺", name: "Hausarzt: Blutbild & Check-up" },
+        { id: "t25", emoji: "👁️", name: "Augenarzt / Sehtest" },
+        { id: "t26", emoji: "💉", name: "Impfpass prüfen & aktualisieren" },
+        { id: "t27", emoji: "🫀", name: "Blutdruck kontrollieren" },
+        { id: "t28", emoji: "🦷", name: "Zahnarzt Profireinigung" },
+        { id: "t29", emoji: "🧴", name: "Hautarzt: Muttermale prüfen" },
+      ]
+    }
+  ]
+};
+
+let editMode = false;
+let editingSectionId = null;
+let newSecSelectedEmoji = "📌";
+let editSecSelectedEmoji = "📌";
+let idCounter = 100;
+
+const EMOJIS = ["☀️","📅","🗓️","🔄","🏥","🏆","💪","🌟","✨","🎯","🔥","💡","🏃","🚿","🧼","🪥","🦷","✂️","💇","🦶","💊","🩺","💉","🫀","👁️","🧘","🥗","💧","🌿","🏋️","🎽","🛏️","🔍","📋","⚡","🎖️","🧠","❤️","🫁","🩻"];
+const SECTION_EMOJIS = ["☀️","📅","🗓️","🔄","🏥","🌙","⭐","🎯","💪","🌿","🏆","⚡","🧠","❤️","📌","🔔","📊","🎖️","🌈","🔑","🌻","💛","🦋","🌸","🕊️","🙏","💬","✍️","🌅","🎵"];
+const BADGE_EMOJIS = ["🌟","🏆","🥇","✨","🎯","💪","🔥","❤️","⭐","🎉","🙌","💫","🦁","🚀","🎖️","👑","🌈","🌻","💛","🦋"];
+const THEMES = [
+  { id: "daily", label: "Rot", bg: "#FFF0F0", border: "#FF6B6B", text: "#D63031" },
+  { id: "weekly", label: "Orange", bg: "#FFF4E0", border: "#FF9F43", text: "#E17320" },
+  { id: "monthly", label: "Grün", bg: "#E8F8E8", border: "#26de81", text: "#20A060" },
+  { id: "quarterly", label: "Türkis", bg: "#E8F4FF", border: "#4ECDC4", text: "#00898A" },
+  { id: "yearly", label: "Lila", bg: "#F3EEFF", border: "#A29BFE", text: "#6C5CE7" },
+  { id: "blue", label: "Blau", bg: "#E8F0FF", border: "#4A90E2", text: "#1a5fa8" },
+  { id: "pink", label: "Pink", bg: "#FFF0F8", border: "#E84393", text: "#b5006e" },
+  { id: "teal", label: "Teal", bg: "#E0FAF5", border: "#00B894", text: "#007a60" },
+  { id: "sunshine", label: "Gelb", bg: "#FFFDE7", border: "#F9C01A", text: "#B8860B" },
+];
+const SECTION_PRESETS = [
+  { icon: "🌙", title: "Abends", freq: "Täglich abends · 1 Pkt", theme: "blue", fullWidth: false, tasks: [{ emoji: "🪥", name: "Zähne putzen" }, { emoji: "💆", name: "Entspannung / Stretching" }] },
+  { icon: "🥗", title: "Ernährung", freq: "Täglich · 1 Pkt", theme: "teal", fullWidth: false, tasks: [{ emoji: "🥦", name: "Mind. 3 Portionen Gemüse" }, { emoji: "🍎", name: "Mind. 1 Portion Obst" }] },
+  { icon: "🧠", title: "Mentale Gesundheit", freq: "Wöchentlich · 2 Pkt", theme: "pink", fullWidth: false, tasks: [{ emoji: "📓", name: "Tagebuch / Journaling" }, { emoji: "🧘", name: "Meditation / Atemübung" }] },
+  { icon: "🏋️", title: "Fitness", freq: "3x/Woche · 3 Pkt", theme: "weekly", fullWidth: false, tasks: [{ emoji: "💪", name: "Krafttraining" }, { emoji: "🏃", name: "Cardio >20 Min." }] },
+  { icon: "💊", title: "Medikamente", freq: "Täglich · 1 Pkt", theme: "monthly", fullWidth: false, tasks: [{ emoji: "💊", name: "Medikamente eingenommen" }, { emoji: "🩺", name: "Beschwerden notiert" }] },
+  { icon: "🌿", title: "Prävention", freq: "Monatlich · 5 Pkt", theme: "yearly", fullWidth: true, tasks: [{ emoji: "🧴", name: "Sonnencreme-Vorrat checken" }, { emoji: "⚖️", name: "Bauchumfang messen" }] },
+  {
+    icon: "🌻", title: "Positives Denken", freq: "Täglich · 2 Pkt", theme: "sunshine", fullWidth: true,
+    tasks: [
+      { emoji: "🙏", name: "3 Dinge notieren, für die ich dankbar bin" },
+      { emoji: "💛", name: "Eine nette Geste für jemanden tun" },
+      { emoji: "✍️", name: "Positives Erlebnis des Tages aufschreiben" },
+      { emoji: "🌅", name: "Morgenroutine ohne Handy starten" },
+      { emoji: "💬", name: "Jemanden ehrlich loben oder ermutigen" },
+      { emoji: "🦋", name: "Negativen Gedanken bewusst umformulieren" },
+    ]
+  },
+];
+
+// ===================== RENDER =====================
+function uid() { return 't' + (++idCounter); }
+
+function renderPersonsBar() {
+  const bar = document.getElementById('personsBar');
+  const isEdit = document.getElementById('doc').classList.contains('edit-mode');
+  let html = `<div class="persons-bar-label">👨‍👩‍👧‍👦 Familie:</div>`;
+  state.persons.forEach((p, i) => {
+    html += `<div class="person-slot" data-idx="${i}" ${isEdit ? 'contenteditable="true"' : ''} spellcheck="false">${p}<button class="person-delete" onclick="deletePerson(${i})">×</button></div>`;
+  });
+  html += `<div class="month-slot" ${isEdit ? 'contenteditable="true"' : ''} spellcheck="false" id="monthSlot">${state.month}</div>`;
+  bar.innerHTML = html;
+
+  // Bind person name edits
+  bar.querySelectorAll('.person-slot').forEach(el => {
+    el.addEventListener('blur', () => {
+      const idx = parseInt(el.dataset.idx);
+      state.persons[idx] = el.innerText.replace('×','').trim();
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  });
+  const ms = document.getElementById('monthSlot');
+  if (ms) ms.addEventListener('blur', () => { state.month = ms.innerText.trim(); });
+}
+
+function renderCheckboxes() {
+  return state.persons.map(() => `<div class="cb"></div>`).join('');
+}
+
+function renderTask(task, sectionId) {
+  const mentalClass = task.mental ? ' task-mental' : '';
+  return `<div class="task-row${mentalClass}" data-task-id="${task.id}" data-sec-id="${sectionId}">
+    <span class="task-emoji" title="Aufgabe bearbeiten" onclick="if(editMode) openAddTaskModal('${sectionId}','${task.id}')">${task.emoji}</span>
+    <span class="task-name" contenteditable="false" spellcheck="false" data-task-id="${task.id}">${task.name}</span>
+    <div class="checkboxes">${renderCheckboxes()}</div>
+    <button class="task-del-btn" onclick="deleteTask('${task.id}','${sectionId}')" title="Aufgabe löschen">×</button>
+  </div>`;
+}
+
+function renderSection(sec) {
+  const fw = sec.fullWidth ? ' full-width' : '';
+  const tasksHtml = sec.tasks.map(t => renderTask(t, sec.id)).join('');
+  return `<div class="doc-section theme-${sec.theme}${fw}" data-sec-id="${sec.id}">
+    <div class="section-edit-bar">
+      <button class="seb-btn seb-up" onclick="moveSection('${sec.id}',-1)" title="Nach oben">▲</button>
+      <button class="seb-btn seb-down" onclick="moveSection('${sec.id}',1)" title="Nach unten">▼</button>
+      <button class="seb-btn seb-wide" onclick="toggleFullWidth('${sec.id}')" title="Breite umschalten">↔</button>
+      <button class="seb-btn" style="background:#4A90E2;color:white;" onclick="openEditSection('${sec.id}')" title="Einstellungen">⚙</button>
+    </div>
+    <div class="sec-header">
+      <span class="sec-icon" onclick="openEditSection('${sec.id}')" title="Einstellungen">${sec.icon}</span>
+      <span class="sec-title" contenteditable="false" spellcheck="false" data-sec-title="${sec.id}">${sec.title}</span>
+      <span class="sec-freq" contenteditable="false" spellcheck="false" data-sec-freq="${sec.id}">${sec.freq}</span>
+    </div>
+    <div class="tasks-inner">
+      ${tasksHtml}
+      <button class="add-task-btn" onclick="addTask('${sec.id}')">＋ Aufgabe hinzufügen</button>
+    </div>
+  </div>`;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('docGrid');
+  let html = state.sections.map(s => renderSection(s)).join('');
+  // Points strip
+  html += `<div class="points-strip">
+    <div>
+      <div class="ps-title">⭐ PUNKTE-SYSTEM – Wer sammelt am meisten?</div>
+      <div class="ps-sub" id="pointsText">${buildPointsText()}</div>
+    </div>
+    <div class="ps-right">
+      <div class="ps-win">MONATSSIEGER wählt Familienausflug! 🎉</div>
+      <div class="ps-hint">Punkte eintragen → Monat → Auswerten → Feiern</div>
+    </div>
+  </div>`;
+  grid.innerHTML = html;
+  bindContentEditable();
+}
+
+function buildPointsText() {
+  return state.sections.map(s => `${s.title}: ${s.freq.split('·')[1]?.trim() || '?'}`).join(' | ');
+}
+
+function bindContentEditable() {
+  const doc = document.getElementById('doc');
+  const isEdit = doc.classList.contains('edit-mode');
+
+  // Section titles & freqs
+  doc.querySelectorAll('[data-sec-title]').forEach(el => {
+    el.contentEditable = isEdit ? 'true' : 'false';
+    el.addEventListener('blur', () => {
+      const id = el.dataset.secTitle;
+      const sec = state.sections.find(s => s.id === id);
+      if (sec) { sec.title = el.innerText.trim(); updatePointsStrip(); }
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  });
+  doc.querySelectorAll('[data-sec-freq]').forEach(el => {
+    el.contentEditable = isEdit ? 'true' : 'false';
+    el.addEventListener('blur', () => {
+      const id = el.dataset.secFreq;
+      const sec = state.sections.find(s => s.id === id);
+      if (sec) { sec.freq = el.innerText.trim(); updatePointsStrip(); }
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  });
+  // Task names
+  doc.querySelectorAll('[data-task-id].task-name').forEach(el => {
+    el.contentEditable = isEdit ? 'true' : 'false';
+    el.addEventListener('blur', () => {
+      const id = el.dataset.taskId;
+      for (const sec of state.sections) {
+        const t = sec.tasks.find(t => t.id === id);
+        if (t) { t.name = el.innerText.trim(); break; }
+      }
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  });
+  // Header title/sub
+  const title = document.getElementById('docTitle');
+  const sub = document.getElementById('docSubtitle');
+  title.contentEditable = isEdit ? 'true' : 'false';
+  sub.contentEditable = isEdit ? 'true' : 'false';
+  title.addEventListener('blur', () => { state.title = title.innerText.trim(); });
+  sub.addEventListener('blur', () => { state.subtitle = sub.innerText.trim(); });
+}
+
+function updatePointsStrip() {
+  const el = document.getElementById('pointsText');
+  if (el) el.textContent = buildPointsText();
+}
+
+function fullRender() {
+  renderPersonsBar();
+  renderGrid();
+}
+
+// ===================== EDIT MODE =====================
+function setEditMode(on) {
+  editMode = on;
+  const doc = document.getElementById('doc');
+  const toolbar = document.getElementById('editToolbar');
+  const ind = document.getElementById('modeIndicator');
+  const btn = document.getElementById('btnToggleEdit');
+
+  if (on) {
+    doc.classList.add('edit-mode');
+    toolbar.classList.add('visible');
+    ind.textContent = 'BEARBEITUNGSMODUS';
+    ind.classList.add('edit-active');
+    btn.textContent = '✓ Fertig';
+    btn.classList.remove('btn-ghost');
+    btn.classList.add('btn-success');
+  } else {
+    doc.classList.remove('edit-mode');
+    toolbar.classList.remove('visible');
+    ind.textContent = 'VORSCHAU';
+    ind.classList.remove('edit-active');
+    btn.textContent = '✏️ Bearbeiten';
+    btn.classList.add('btn-ghost');
+    btn.classList.remove('btn-success');
+  }
+  // Re-bind contenteditable
+  bindContentEditable();
+  renderPersonsBar();
+}
+
+document.getElementById('btnToggleEdit').addEventListener('click', () => setEditMode(!editMode));
+document.getElementById('btnPrint').addEventListener('click', () => {
+  const wasEdit = editMode;
+  if (wasEdit) setEditMode(false);
+  setTimeout(() => { window.print(); if (wasEdit) setTimeout(() => setEditMode(true), 500); }, 100);
+});
+
+// ===================== TASK ACTIONS =====================
+function deleteTask(taskId, secId) {
+  const sec = state.sections.find(s => s.id === secId);
+  if (sec) { sec.tasks = sec.tasks.filter(t => t.id !== taskId); }
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+function addTask(secId) {
+  openAddTaskModal(secId, null);
+}
+
+function promptTaskEmoji(taskId, secId) {
+  if (!editMode) return;
+  openAddTaskModal(secId, taskId);
+}
+
+let _addTaskSecId = null;
+let _addTaskId = null;
+let _addTaskEmoji = '📌';
+
+function openAddTaskModal(secId, taskId) {
+  _addTaskSecId = secId;
+  _addTaskId = taskId;
+
+  const isEdit = !!taskId;
+  let currentEmoji = '📌';
+  let currentName = '';
+  let currentMental = false;
+
+  const sec = state.sections.find(s => s.id === secId);
+
+  if (isEdit) {
+    const t = sec?.tasks.find(t => t.id === taskId);
+    if (t) { currentEmoji = t.emoji; currentName = t.name; currentMental = !!t.mental; }
+  }
+
+  _addTaskEmoji = currentEmoji;
+
+  document.getElementById('addTaskModalTitle').textContent = isEdit ? '✏️ Aufgabe bearbeiten' : '＋ Neue Aufgabe';
+  document.getElementById('addTaskNameInput').value = currentName;
+  document.getElementById('addTaskMentalCheck').checked = currentMental;
+  document.getElementById('addTaskSubmitBtn').textContent = isEdit ? 'Speichern' : 'Hinzufügen';
+
+  // Show/hide suggestions
+  const sugWrap = document.getElementById('addTaskSuggestionsWrap');
+  const orLabel = document.getElementById('addTaskOrLabel');
+  sugWrap.style.display = isEdit ? 'none' : 'block';
+  orLabel.style.display = isEdit ? 'none' : 'block';
+
+  if (!isEdit && sec) {
+    const suggestions = getSuggestionsForSection(sec);
+    const existingNames = sec.tasks.map(t => t.name.toLowerCase());
+    const list = document.getElementById('addTaskSuggestionsList');
+    list.innerHTML = suggestions.map((s, i) => {
+      const alreadyUsed = existingNames.includes(s.name.toLowerCase());
+      return `<div class="suggestion-item${alreadyUsed ? ' used' : ''}" onclick="pickSuggestion(${i}, '${secId}')">
+        <span class="suggestion-emoji">${s.emoji}</span>
+        <span class="suggestion-name">${s.name}</span>
+        <span class="suggestion-add">${alreadyUsed ? '✓' : '＋'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Build emoji grid
+  const grid = document.getElementById('addTaskEmojiGrid');
+  const allEmojis = ["📌","🙏","💛","🌅","🦋","💬","❤️","📓","🌿","✍️","🤝","🌈","🎯","🌟","🎖️","🌱","🪥","🧼","💧","💨","🥤","😴","🏃","🚿","🧴","👂","🧵","🦷","🪟","🧘","✂️","🦶","💇","🫧","🔍","🛏️","🩺","👁️","💉","🫀","💊","🏋️","🥦","🍎","🍵","📋","⚡","🎵","🕊️","🌸","🌻","⚖️","🫁","🦴","💆","🛁","🧹","🚴","🏊","🎨","📞"];
+  grid.innerHTML = allEmojis.map(e =>
+    `<span class="emoji-opt ${e === _addTaskEmoji ? 'selected' : ''}" onclick="selectAddTaskEmoji('${e}')">${e}</span>`
+  ).join('');
+
+  openModal('modalAddTask');
+  setTimeout(() => document.getElementById('addTaskNameInput').focus(), 100);
+}
+
+function pickSuggestion(idx, secId) {
+  const sec = state.sections.find(s => s.id === secId);
+  if (!sec) return;
+  const suggestions = getSuggestionsForSection(sec);
+  const s = suggestions[idx];
+  if (!s) return;
+  // Add directly
+  sec.tasks.push({ id: uid(), emoji: s.emoji, name: s.name, mental: false });
+  // Mark as used in list
+  const items = document.querySelectorAll('#addTaskSuggestionsList .suggestion-item');
+  if (items[idx]) {
+    items[idx].classList.add('used');
+    items[idx].querySelector('.suggestion-add').textContent = '✓';
+  }
+  // Re-render grid in background
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+function selectAddTaskEmoji(e) {
+  _addTaskEmoji = e;
+  document.querySelectorAll('#addTaskEmojiGrid .emoji-opt').forEach(el => {
+    el.classList.toggle('selected', el.textContent === e);
+  });
+}
+
+function submitAddTask() {
+  const name = document.getElementById('addTaskNameInput').value.trim();
+  if (!name) { document.getElementById('addTaskNameInput').focus(); return; }
+  const mental = document.getElementById('addTaskMentalCheck').checked;
+  const sec = state.sections.find(s => s.id === _addTaskSecId);
+  if (!sec) return;
+
+  if (_addTaskId) {
+    // Edit existing
+    const t = sec.tasks.find(t => t.id === _addTaskId);
+    if (t) { t.emoji = _addTaskEmoji; t.name = name; t.mental = mental; }
+  } else {
+    // Add new
+    sec.tasks.push({ id: uid(), emoji: _addTaskEmoji, name, mental });
+  }
+
+  closeModal('modalAddTask');
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+// ===================== SECTION ACTIONS =====================
+function deleteSection(secId) {
+  state.sections = state.sections.filter(s => s.id !== secId);
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+function toggleFullWidth(secId) {
+  const sec = state.sections.find(s => s.id === secId);
+  if (sec) sec.fullWidth = !sec.fullWidth;
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+function moveSection(secId, dir) {
+  const idx = state.sections.findIndex(s => s.id === secId);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= state.sections.length) return;
+  const arr = [...state.sections];
+  [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]];
+  state.sections = arr;
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+// ===================== PERSONS =====================
+function deletePerson(idx) {
+  if (state.persons.length <= 1) return alert('Mindestens 1 Person erforderlich.');
+  state.persons.splice(idx, 1);
+  renderPersonsBar();
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+function renderPersonsList() {
+  const list = document.getElementById('personsList');
+  list.innerHTML = state.persons.map((p, i) => `
+    <div class="modal-row">
+      <input class="modal-input" value="${p}" oninput="state.persons[${i}]=this.value" />
+      <button class="modal-del-btn" onclick="deletePerson(${i});renderPersonsList();renderPersonsBar();renderGrid();" ${state.persons.length<=1?'disabled':''}>×</button>
+    </div>
+  `).join('');
+}
+
+document.getElementById('btnManagePersons').addEventListener('click', () => {
+  renderPersonsList();
+  openModal('modalPersons');
+});
+
+document.getElementById('btnAddPerson').addEventListener('click', () => {
+  if (state.persons.length >= 6) return alert('Maximum 6 Personen.');
+  state.persons.push('Person ' + (state.persons.length + 1));
+  renderPersonsList();
+  renderPersonsBar();
+  renderGrid();
+});
+
+// ===================== HEADER BADGE =====================
+function buildBadgeEmojiGrid() {
+  const grid = document.getElementById('badgeEmojiGrid');
+  grid.innerHTML = BADGE_EMOJIS.map(e =>
+    `<span class="emoji-opt ${e===state.badgeEmoji?'selected':''}" onclick="setBadge('${e}')">${e}</span>`
+  ).join('');
+}
+function setBadge(emoji) {
+  state.badgeEmoji = emoji;
+  document.getElementById('headerBadge').textContent = emoji;
+  closeModal('modalBadge');
+}
+document.getElementById('headerBadge').addEventListener('click', () => {
+  if (!editMode) return;
+  buildBadgeEmojiGrid();
+  openModal('modalBadge');
+});
+
+// ===================== ADD SECTION =====================
+let selectedNewTheme = 'monthly';
+
+function buildNewSectionUI() {
+  // Presets
+  const pg = document.getElementById('sectionPresets');
+  pg.innerHTML = SECTION_PRESETS.map((p, i) =>
+    `<div class="section-preset" onclick="applyPreset(${i})">
+      <div class="section-preset-icon">${p.icon}</div>
+      <div class="section-preset-name">${p.title}</div>
+    </div>`
+  ).join('');
+  // Emoji grid
+  const eg = document.getElementById('newSecEmojiGrid');
+  eg.innerHTML = SECTION_EMOJIS.map(e =>
+    `<span class="emoji-opt ${e===newSecSelectedEmoji?'selected':''}" onclick="selectNewSecEmoji('${e}')">${e}</span>`
+  ).join('');
+  // Theme grid
+  const tg = document.getElementById('newSecThemeGrid');
+  tg.innerHTML = THEMES.map(t =>
+    `<span class="theme-opt ${t.id===selectedNewTheme?'selected':''}" style="background:${t.bg};border-color:${t.border};color:${t.text};" onclick="selectNewTheme('${t.id}')">${t.label}</span>`
+  ).join('');
+  document.getElementById('newSecTitle').value = '';
+  document.getElementById('newSecFreq').value = '';
+  document.getElementById('newSecFullWidth').checked = false;
+}
+
+function selectNewSecEmoji(e) {
+  newSecSelectedEmoji = e;
+  document.querySelectorAll('#newSecEmojiGrid .emoji-opt').forEach(el => {
+    el.classList.toggle('selected', el.textContent === e);
+  });
+}
+function selectNewTheme(t) {
+  selectedNewTheme = t;
+  document.querySelectorAll('#newSecThemeGrid .theme-opt').forEach(el => {
+    el.classList.toggle('selected', el.dataset && el.onclick && el.getAttribute('onclick').includes(`'${t}'`));
+  });
+  buildNewSectionUI(); // re-render to update selection
+  openModal('modalAddSection'); // keep open
+}
+function applyPreset(i) {
+  const p = SECTION_PRESETS[i];
+  state.sections.push({
+    id: 's' + uid(), icon: p.icon, title: p.title, freq: p.freq,
+    theme: p.theme, fullWidth: p.fullWidth,
+    tasks: p.tasks.map(t => ({ id: uid(), emoji: t.emoji, name: t.name }))
+  });
+  closeModal('modalAddSection');
+  renderGrid();
+  if (editMode) bindContentEditable();
+}
+
+document.getElementById('btnCreateSection').addEventListener('click', () => {
+  const title = document.getElementById('newSecTitle').value.trim();
+  const freq = document.getElementById('newSecFreq').value.trim();
+  if (!title) return alert('Bitte einen Titel eingeben.');
+  state.sections.push({
+    id: 's' + uid(), icon: newSecSelectedEmoji, title, freq: freq || '1x · 1 Pkt',
+    theme: selectedNewTheme, fullWidth: document.getElementById('newSecFullWidth').checked,
+    tasks: [{ id: uid(), emoji: '📌', name: 'Erste Aufgabe' }]
+  });
+  closeModal('modalAddSection');
+  renderGrid();
+  if (editMode) bindContentEditable();
+});
+
+document.getElementById('btnAddSection').addEventListener('click', () => {
+  buildNewSectionUI();
+  openModal('modalAddSection');
+});
+
+// ===================== EDIT SECTION MODAL =====================
+let editingSec = null;
+let editSecTheme = 'daily';
+
+function openEditSection(secId) {
+  if (!editMode) return;
+  editingSec = state.sections.find(s => s.id === secId);
+  if (!editingSec) return;
+  editSecSelectedEmoji = editingSec.icon;
+  editSecTheme = editingSec.theme;
+
+  // Emoji grid
+  const eg = document.getElementById('editSecEmojiGrid');
+  eg.innerHTML = SECTION_EMOJIS.map(e =>
+    `<span class="emoji-opt ${e===editSecSelectedEmoji?'selected':''}" onclick="selectEditSecEmoji('${e}')">${e}</span>`
+  ).join('');
+  // Theme grid
+  const tg = document.getElementById('editSecThemeGrid');
+  tg.innerHTML = THEMES.map(t =>
+    `<span class="theme-opt ${t.id===editSecTheme?'selected':''}" style="background:${t.bg};border-color:${t.border};color:${t.text};" onclick="selectEditTheme('${t.id}',this)">${t.label}</span>`
+  ).join('');
+
+  openModal('modalEditSection');
+}
+
+function selectEditSecEmoji(e) {
+  editSecSelectedEmoji = e;
+  document.querySelectorAll('#editSecEmojiGrid .emoji-opt').forEach(el => {
+    el.classList.toggle('selected', el.textContent === e);
+  });
+}
+function selectEditTheme(t, el) {
+  editSecTheme = t;
+  document.querySelectorAll('#editSecThemeGrid .theme-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+document.getElementById('btnSaveSection').addEventListener('click', () => {
+  if (!editingSec) return;
+  editingSec.icon = editSecSelectedEmoji;
+  editingSec.theme = editSecTheme;
+  closeModal('modalEditSection');
+  renderGrid();
+  if (editMode) bindContentEditable();
+});
+
+document.getElementById('btnDeleteSection').addEventListener('click', () => {
+  if (!editingSec) return;
+  if (!confirm(`Sektion "${editingSec.title}" wirklich löschen?`)) return;
+  deleteSection(editingSec.id);
+  closeModal('modalEditSection');
+});
+
+// ===================== MODAL HELPERS =====================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ===================== COLOR SCHEMES =====================
+const COLOR_SCHEMES = [
+  {
+    id: "original", name: "Original", desc: "Bunt & warm",
+    swatches: ["#FF6B6B","#FF9F43","#26de81","#4ECDC4","#A29BFE"],
+    vars: {}
+  },
+  {
+    id: "ocean", name: "Ozean", desc: "Ruhig & kühl",
+    swatches: ["#0984e3","#00b4d8","#48cae4","#023e8a","#caf0f8"],
+    vars: {
+      "--daily-bg":"#E8F4FF","--daily-border":"#0984e3","--daily-title":"#023e8a","--daily-badge":"#0984e3",
+      "--weekly-bg":"#E0F7FF","--weekly-border":"#00b4d8","--weekly-title":"#007ea7","--weekly-badge":"#00b4d8",
+      "--monthly-bg":"#EAF9FF","--monthly-border":"#48cae4","--monthly-title":"#0077b6","--monthly-badge":"#48cae4",
+      "--quarterly-bg":"#ddf3ff","--quarterly-border":"#023e8a","--quarterly-title":"#012a5e","--quarterly-badge":"#023e8a",
+      "--yearly-bg":"#e8f1ff","--yearly-border":"#90e0ef","--yearly-title":"#0077b6","--yearly-badge":"#90e0ef",
+    }
+  },
+  {
+    id: "forest", name: "Wald", desc: "Natürlich & geerdet",
+    swatches: ["#2d6a4f","#52b788","#95d5b2","#40916c","#d8f3dc"],
+    vars: {
+      "--daily-bg":"#f0faf4","--daily-border":"#52b788","--daily-title":"#1b4332","--daily-badge":"#52b788",
+      "--weekly-bg":"#e8f5ee","--weekly-border":"#40916c","--weekly-title":"#1b4332","--weekly-badge":"#40916c",
+      "--monthly-bg":"#d8f3dc","--monthly-border":"#2d6a4f","--monthly-title":"#1b4332","--monthly-badge":"#2d6a4f",
+      "--quarterly-bg":"#f0faf4","--quarterly-border":"#74c69d","--quarterly-title":"#2d6a4f","--quarterly-badge":"#74c69d",
+      "--yearly-bg":"#e9f5ee","--yearly-border":"#1b4332","--yearly-title":"#081c15","--yearly-badge":"#1b4332",
+    }
+  },
+  {
+    id: "sunset", name: "Sonnenuntergang", desc: "Warm & leidenschaftlich",
+    swatches: ["#e63946","#f4a261","#e9c46a","#e76f51","#f1faee"],
+    vars: {
+      "--daily-bg":"#fff0f0","--daily-border":"#e63946","--daily-title":"#9d0208","--daily-badge":"#e63946",
+      "--weekly-bg":"#fff4e8","--weekly-border":"#f4a261","--weekly-title":"#a9521a","--weekly-badge":"#f4a261",
+      "--monthly-bg":"#fffbe6","--monthly-border":"#e9c46a","--monthly-title":"#9c6b00","--monthly-badge":"#e9c46a",
+      "--quarterly-bg":"#fff3ee","--quarterly-border":"#e76f51","--quarterly-title":"#923b25","--quarterly-badge":"#e76f51",
+      "--yearly-bg":"#e8f0ef","--yearly-border":"#264653","--yearly-title":"#1a3038","--yearly-badge":"#264653",
+    }
+  },
+  {
+    id: "lavender", name: "Lavendel", desc: "Sanft & elegant",
+    swatches: ["#c77dff","#9d4edd","#e0aaff","#7b2d8b","#f8f0ff"],
+    vars: {
+      "--daily-bg":"#fdf0ff","--daily-border":"#c77dff","--daily-title":"#7b2d8b","--daily-badge":"#c77dff",
+      "--weekly-bg":"#f8e8ff","--weekly-border":"#9d4edd","--weekly-title":"#6a0f7a","--weekly-badge":"#9d4edd",
+      "--monthly-bg":"#f3e8ff","--monthly-border":"#7b2d8b","--monthly-title":"#4a0e57","--monthly-badge":"#7b2d8b",
+      "--quarterly-bg":"#fceeff","--quarterly-border":"#e0aaff","--quarterly-title":"#6a0f7a","--quarterly-badge":"#e0aaff",
+      "--yearly-bg":"#f9f0ff","--yearly-border":"#6a0f7a","--yearly-title":"#3d0649","--yearly-badge":"#6a0f7a",
+    }
+  },
+  {
+    id: "mono", name: "Monochrom", desc: "Minimalistisch & klar",
+    swatches: ["#212529","#495057","#868e96","#ced4da","#f8f9fa"],
+    vars: {
+      "--daily-bg":"#f8f9fa","--daily-border":"#495057","--daily-title":"#212529","--daily-badge":"#495057",
+      "--weekly-bg":"#f1f3f5","--weekly-border":"#868e96","--weekly-title":"#343a40","--weekly-badge":"#868e96",
+      "--monthly-bg":"#e9ecef","--monthly-border":"#212529","--monthly-title":"#212529","--monthly-badge":"#212529",
+      "--quarterly-bg":"#f8f9fa","--quarterly-border":"#ced4da","--quarterly-title":"#495057","--quarterly-badge":"#868e96",
+      "--yearly-bg":"#ffffff","--yearly-border":"#212529","--yearly-title":"#000000","--yearly-badge":"#212529",
+    }
+  },
+  {
+    id: "sakura", name: "Kirschblüte", desc: "Zart & frühlingshaft",
+    swatches: ["#ff85a1","#ff5c8a","#ffc8d8","#d63384","#fff0f5"],
+    vars: {
+      "--daily-bg":"#fff0f5","--daily-border":"#ff85a1","--daily-title":"#a0254a","--daily-badge":"#ff85a1",
+      "--weekly-bg":"#ffe4ee","--weekly-border":"#ff5c8a","--weekly-title":"#c0305a","--weekly-badge":"#ff5c8a",
+      "--monthly-bg":"#ffd6e8","--monthly-border":"#d63384","--monthly-title":"#8b1a4a","--monthly-badge":"#d63384",
+      "--quarterly-bg":"#fff5f8","--quarterly-border":"#ffc8d8","--quarterly-title":"#a0254a","--quarterly-badge":"#ffc8d8",
+      "--yearly-bg":"#ffe9f3","--yearly-border":"#a0254a","--yearly-title":"#6b0f32","--yearly-badge":"#a0254a",
+    }
+  },
+  {
+    id: "midnight", name: "Mitternacht", desc: "Dunkel & fokussiert",
+    swatches: ["#4cc9f0","#4361ee","#7209b7","#f72585","#1a1a2e"],
+    vars: {
+      "--daily-bg":"#1e1e3a","--daily-border":"#4cc9f0","--daily-title":"#a8d8f0","--daily-badge":"#4cc9f0",
+      "--weekly-bg":"#1a1a3e","--weekly-border":"#4361ee","--weekly-title":"#a0b0ff","--weekly-badge":"#4361ee",
+      "--monthly-bg":"#1e1428","--monthly-border":"#7209b7","--monthly-title":"#d0a0f0","--monthly-badge":"#7209b7",
+      "--quarterly-bg":"#1e1428","--quarterly-border":"#f72585","--quarterly-title":"#ffaad0","--quarterly-badge":"#f72585",
+      "--yearly-bg":"#12121e","--yearly-border":"#4cc9f0","--yearly-title":"#c0e8ff","--yearly-badge":"#4cc9f0",
+    }
+  },
+  {
+    id: "autumn", name: "Herbst", desc: "Warm & gemütlich",
+    swatches: ["#bc4b0a","#e07b2a","#f0b429","#8b5e3c","#fdf3e7"],
+    vars: {
+      "--daily-bg":"#fdf3e7","--daily-border":"#e07b2a","--daily-title":"#7a3000","--daily-badge":"#e07b2a",
+      "--weekly-bg":"#fde8cc","--weekly-border":"#bc4b0a","--weekly-title":"#6a2200","--weekly-badge":"#bc4b0a",
+      "--monthly-bg":"#fef5d4","--monthly-border":"#f0b429","--monthly-title":"#7a5500","--monthly-badge":"#f0b429",
+      "--quarterly-bg":"#eeddd0","--quarterly-border":"#8b5e3c","--quarterly-title":"#4a2800","--quarterly-badge":"#8b5e3c",
+      "--yearly-bg":"#fdf0e0","--yearly-border":"#7a3000","--yearly-title":"#3d1500","--yearly-badge":"#7a3000",
+    }
+  },
+  {
+    id: "arctic", name: "Arktis", desc: "Eisig & frisch",
+    swatches: ["#a8dadc","#457b9d","#1d3557","#e0fbfc","#f1faee"],
+    vars: {
+      "--daily-bg":"#f1faee","--daily-border":"#a8dadc","--daily-title":"#1d3557","--daily-badge":"#a8dadc",
+      "--weekly-bg":"#e0fbfc","--weekly-border":"#457b9d","--weekly-title":"#1d3557","--weekly-badge":"#457b9d",
+      "--monthly-bg":"#d4f1f4","--monthly-border":"#1d3557","--monthly-title":"#0d1f33","--monthly-badge":"#1d3557",
+      "--quarterly-bg":"#eaf7f8","--quarterly-border":"#a8dadc","--quarterly-title":"#457b9d","--quarterly-badge":"#a8dadc",
+      "--yearly-bg":"#f1faee","--yearly-border":"#457b9d","--yearly-title":"#1d3557","--yearly-badge":"#457b9d",
+    }
+  },
+  {
+    id: "tropical", name: "Tropisch", desc: "Lebendig & energetisch",
+    swatches: ["#06d6a0","#ffd166","#ef476f","#118ab2","#fffbf0"],
+    vars: {
+      "--daily-bg":"#edfff8","--daily-border":"#06d6a0","--daily-title":"#005c40","--daily-badge":"#06d6a0",
+      "--weekly-bg":"#fffaeb","--weekly-border":"#ffd166","--weekly-title":"#805500","--weekly-badge":"#ffd166",
+      "--monthly-bg":"#fff0f4","--monthly-border":"#ef476f","--monthly-title":"#8b0025","--monthly-badge":"#ef476f",
+      "--quarterly-bg":"#e8f6ff","--quarterly-border":"#118ab2","--quarterly-title":"#004d6e","--quarterly-badge":"#118ab2",
+      "--yearly-bg":"#fffbf0","--yearly-border":"#06d6a0","--yearly-title":"#005c40","--yearly-badge":"#06d6a0",
+    }
+  },
+  {
+    id: "pastel", name: "Pastell", desc: "Weich & verspielt",
+    swatches: ["#ffb3c6","#bde0fe","#caffbf","#ffd6a5","#e8d5ff"],
+    vars: {
+      "--daily-bg":"#fff5f7","--daily-border":"#ffb3c6","--daily-title":"#a03050","--daily-badge":"#ffb3c6",
+      "--weekly-bg":"#f0f8ff","--weekly-border":"#bde0fe","--weekly-title":"#2060a0","--weekly-badge":"#bde0fe",
+      "--monthly-bg":"#f4fff4","--monthly-border":"#caffbf","--monthly-title":"#207020","--monthly-badge":"#a0d898",
+      "--quarterly-bg":"#fff9f0","--quarterly-border":"#ffd6a5","--quarterly-title":"#905010","--quarterly-badge":"#ffd6a5",
+      "--yearly-bg":"#f8f4ff","--yearly-border":"#e8d5ff","--yearly-title":"#6030a0","--yearly-badge":"#c4a0f0",
+    }
+  },
+];
+
+// ===================== TASK SUGGESTIONS =====================
+const TASK_SUGGESTIONS = {
+  täglich: [
+    { emoji: "🪥", name: "Zähne abends mit Fluorid-Gel behandeln" },
+    { emoji: "💧", name: "2 Gläser Wasser vor dem Frühstück" },
+    { emoji: "🧘", name: "5 Minuten Atemübung / Meditation" },
+    { emoji: "📖", name: "10 Minuten lesen (kein Bildschirm)" },
+    { emoji: "🌤️", name: "Mind. 20 Min. Tageslicht & frische Luft" },
+    { emoji: "🍎", name: "Eine Portion Obst oder Gemüse extra" },
+    { emoji: "🦵", name: "Kurze Dehnübung (5 Min.)" },
+    { emoji: "💊", name: "Vitamine / Nahrungsergänzung einnehmen" },
+    { emoji: "📵", name: "Handy 30 Min. vor dem Schlafen weglegen" },
+    { emoji: "🧦", name: "Frische Unterwäsche & Socken" },
+    { emoji: "🌬️", name: "Zimmer lüften (mind. 5 Min.)" },
+    { emoji: "🍵", name: "Abendtee / Entspannungsritual" },
+    { emoji: "🧴", name: "Sonnenschutz auftragen (bei Außenaktivität)" },
+    { emoji: "🪒", name: "Rasur / Bartpflege" },
+    { emoji: "💅", name: "Hände eincremen" },
+    { emoji: "🫁", name: "Tiefe Bauchatmung (3x täglich)" },
+    { emoji: "🧹", name: "Arbeitsplatz aufräumen" },
+    { emoji: "😊", name: "Jemandem bewusst zulächeln" },
+    { emoji: "📝", name: "To-Do-Liste für morgen schreiben" },
+    { emoji: "🌙", name: "Abendroutine konsequent einhalten" },
+  ],
+  wöchentlich: [
+    { emoji: "🛁", name: "Badewanne / Vollbad mit Badesalz" },
+    { emoji: "💆", name: "Kopfmassage beim Haare waschen" },
+    { emoji: "🧴", name: "Haarkur / Pflegemaske" },
+    { emoji: "🦷", name: "Elektrische Zahnbürste reinigen / Aufsatz wechseln" },
+    { emoji: "🧺", name: "Bettwäsche wechseln" },
+    { emoji: "🏊", name: "Schwimmen gehen" },
+    { emoji: "🚴", name: "Fahrradfahren (mind. 30 Min.)" },
+    { emoji: "🏃", name: "Jogging / Laufen" },
+    { emoji: "🧗", name: "Klettern oder neuen Sport ausprobieren" },
+    { emoji: "🧹", name: "Wohnung gründlich putzen" },
+    { emoji: "🌿", name: "Digitale Auszeit: 1 Tag ohne Social Media" },
+    { emoji: "📞", name: "Familienmitglied / Freund anrufen" },
+    { emoji: "🍳", name: "Gesunde Mahlzeit selbst kochen" },
+    { emoji: "🎨", name: "Kreatives Hobby (Malen, Musik, Basteln)" },
+    { emoji: "📚", name: "Buch / Artikel zu Gesundheit lesen" },
+    { emoji: "🧘", name: "Yoga-Einheit (mind. 20 Min.)" },
+    { emoji: "💤", name: "Einmal früh ins Bett (vor 22 Uhr)" },
+    { emoji: "🥗", name: "Meal Prep für die Woche" },
+    { emoji: "🩺", name: "Körper auf ungewöhnliche Veränderungen prüfen" },
+    { emoji: "🎵", name: "Entspannungsmusik / Podcast zum Runterkommen" },
+  ],
+  monatlich: [
+    { emoji: "⚖️", name: "Körpergewicht & Bauchumfang notieren" },
+    { emoji: "💇", name: "Friseurtermin buchen" },
+    { emoji: "🧴", name: "Kosmetikprodukte auf MHD prüfen" },
+    { emoji: "🪥", name: "Zahnbürste / Aufsatz austauschen" },
+    { emoji: "💊", name: "Medikamente & Supplements aufstocken" },
+    { emoji: "📅", name: "Arzttermine für nächsten Monat planen" },
+    { emoji: "🧹", name: "Tiefenreinigung Bad & Küche" },
+    { emoji: "🛒", name: "Gesunder Wocheneinkauf planen" },
+    { emoji: "📓", name: "Gesundheitstagebuch schreiben" },
+    { emoji: "🌿", name: "Neue gesunde Gewohnheit einführen" },
+    { emoji: "🩸", name: "Blutdruck selbst messen & notieren" },
+    { emoji: "🦶", name: "Fußpflege: eincremen, Hornhaut entfernen" },
+    { emoji: "🧠", name: "Stresslevel reflektieren & Ursachen identifizieren" },
+    { emoji: "💆", name: "Massagetermin / Selbstmassage" },
+    { emoji: "🏋️", name: "Trainingsplan für nächsten Monat erstellen" },
+    { emoji: "🚰", name: "Wasserfilter prüfen / wechseln" },
+    { emoji: "🧽", name: "Kühlschrank reinigen & prüfen" },
+    { emoji: "🌞", name: "Vitamin-D-Spiegel im Winter kontrollieren" },
+    { emoji: "📸", name: "Fortschrittsfotos machen (Fitness / Haut)" },
+    { emoji: "🎯", name: "Gesundheitsziel für nächsten Monat setzen" },
+  ],
+  quartalsweise: [
+    { emoji: "🩺", name: "Check-up beim Hausarzt buchen" },
+    { emoji: "🦷", name: "Zahnarzt Kontrolltermin" },
+    { emoji: "👁️", name: "Sehvermögen prüfen lassen" },
+    { emoji: "💉", name: "Impfschutz überprüfen" },
+    { emoji: "🩸", name: "Blutbild & Blutzucker messen lassen" },
+    { emoji: "🧴", name: "Alle Pflegeprodukte aussortieren & ersetzen" },
+    { emoji: "👟", name: "Sportschuhe auf Abnutzung prüfen" },
+    { emoji: "🛏️", name: "Matratze drehen / auf Hygieneprüfen" },
+    { emoji: "🌿", name: "Ernährungsgewohnheiten analysieren" },
+    { emoji: "🏋️", name: "Fitness-Assessment: Kraft, Ausdauer, Flexibilität" },
+    { emoji: "🧠", name: "Mentale Gesundheit mit Fachperson besprechen" },
+    { emoji: "💊", name: "Nahrungsergänzung überdenken & anpassen" },
+    { emoji: "🔑", name: "Gesundheitsziele für nächstes Quartal setzen" },
+    { emoji: "📋", name: "Medikationsliste aktualisieren" },
+    { emoji: "🫀", name: "Ruhepuls & Blutdruck dokumentieren" },
+    { emoji: "🧹", name: "Hausapotheke aufräumen & auffüllen" },
+    { emoji: "📊", name: "Schlafqualität der letzten 3 Monate reflektieren" },
+    { emoji: "🌞", name: "Saisonale Ernährung anpassen" },
+    { emoji: "🦴", name: "Rückengesundheit: Haltung & Ergonomie prüfen" },
+    { emoji: "🤝", name: "Sozialen Kreis pflegen: wichtige Menschen treffen" },
+  ],
+  jährlich: [
+    { emoji: "🩺", name: "Großer Gesundheits-Check-up (alle Werte)" },
+    { emoji: "🏥", name: "Krebsvorsorge – je nach Alter buchen" },
+    { emoji: "🦷", name: "Professionelle Zahnreinigung" },
+    { emoji: "👁️", name: "Brillenstärke prüfen lassen" },
+    { emoji: "🫁", name: "Lungenfunktionstest (Raucher / bei Beschwerden)" },
+    { emoji: "🩸", name: "Vollständiges Blutbild inkl. Schilddrüse" },
+    { emoji: "💪", name: "Jährlicher Fitness-Test & Körperzusammensetzung" },
+    { emoji: "🧴", name: "Ganzen Hautarztcheck: Muttermale & Ekzeme" },
+    { emoji: "🦴", name: "Knochendichte messen (ab 40)" },
+    { emoji: "🫀", name: "EKG / Herzcheck beim Hausarzt" },
+    { emoji: "📋", name: "Patientenverfügung & Notfallkontakte aktualisieren" },
+    { emoji: "🌍", name: "Reiseimpfungen für geplante Urlaube checken" },
+    { emoji: "🧠", name: "Psychologisches Jahresgespräch / Coaching" },
+    { emoji: "🥗", name: "Ernährungsberatung / Nährstoffanalyse" },
+    { emoji: "💊", name: "Alle Dauermedikamente mit Arzt besprechen" },
+    { emoji: "🔑", name: "Jahresvorsätze für Gesundheit & Wohlbefinden" },
+    { emoji: "📸", name: "Jahresvergleich: Fotos, Werte, Gewohnheiten" },
+    { emoji: "🤝", name: "Wichtigste Beziehungen bewusst stärken" },
+    { emoji: "🌱", name: "Eine schlechte Gewohnheit identifizieren & loswerden" },
+    { emoji: "🎖️", name: "Auf das Jahr stolz sein – Erfolge feiern" },
+  ],
+  default: [
+    { emoji: "📌", name: "Neue Aufgabe definieren" },
+    { emoji: "🎯", name: "Ziel setzen & verfolgen" },
+    { emoji: "✅", name: "Routine etablieren" },
+    { emoji: "📋", name: "Checkliste abhaken" },
+    { emoji: "🔔", name: "Erinnerung einrichten" },
+    { emoji: "💡", name: "Neue Idee umsetzen" },
+    { emoji: "🌿", name: "Natürliche Alternative finden" },
+    { emoji: "⏱️", name: "Zeitlimit setzen (Pomodoro)" },
+    { emoji: "📊", name: "Fortschritt messen" },
+    { emoji: "🤝", name: "Partner / Familie einbeziehen" },
+    { emoji: "📓", name: "Ergebnis dokumentieren" },
+    { emoji: "🔄", name: "Regelmäßig wiederholen" },
+    { emoji: "⚡", name: "Quick-Win einbauen" },
+    { emoji: "🌟", name: "Belohnung für Zielerreichung" },
+    { emoji: "🧩", name: "In kleine Schritte aufteilen" },
+    { emoji: "💬", name: "Mit jemandem darüber sprechen" },
+    { emoji: "📅", name: "Festen Termin im Kalender blocken" },
+    { emoji: "🔍", name: "Selbst-Check durchführen" },
+    { emoji: "🎵", name: "Mit Musik motivieren" },
+    { emoji: "🙌", name: "Erfolg im Team feiern" },
+  ]
+};
+
+function getSuggestionsForSection(sec) {
+  const title = (sec.title || '').toLowerCase();
+  if (title.includes('täglich') || title.includes('daily') || title.includes('morgen') || title.includes('abend')) return TASK_SUGGESTIONS.täglich;
+  if (title.includes('wöch') || title.includes('week')) return TASK_SUGGESTIONS.wöchentlich;
+  if (title.includes('monat') || title.includes('month')) return TASK_SUGGESTIONS.monatlich;
+  if (title.includes('quartal') || title.includes('quarter')) return TASK_SUGGESTIONS.quartalsweise;
+  if (title.includes('jähr') || title.includes('year') || title.includes('gesundheits')) return TASK_SUGGESTIONS.jährlich;
+  return TASK_SUGGESTIONS.default;
+}
+
+let activeScheme = "original";
+
+function applyColorScheme(schemeId) {
+  activeScheme = schemeId;
+  const scheme = COLOR_SCHEMES.find(s => s.id === schemeId);
+  if (!scheme) return;
+  const styleEl = document.getElementById('colorSchemeStyle');
+  if (Object.keys(scheme.vars).length === 0) {
+    styleEl.textContent = '';
+  } else {
+    const vars = Object.entries(scheme.vars).map(([k,v]) => `${k}:${v}`).join(';');
+    styleEl.textContent = `:root { ${vars} }`;
+  }
+  renderSchemeGrid();
+}
+
+function renderSchemeGrid() {
+  const grid = document.getElementById('schemeGrid');
+  if (!grid) return;
+  grid.innerHTML = COLOR_SCHEMES.map(s => {
+    const swatches = s.swatches.map(c => `<div class="scheme-swatch" style="background:${c}"></div>`).join('');
+    const active = s.id === activeScheme ? ' active' : '';
+    const cardBg = s.id === 'midnight' ? '#1a1a2e' : (s.swatches[4] || '#f8f8f8');
+    const textColor = s.id === 'midnight' ? '#e0e0ff' : '#333';
+    const descColor = s.id === 'midnight' ? '#888' : '#888';
+    return `<div class="scheme-card${active}" style="background:${cardBg};" onclick="applyColorScheme('${s.id}')">
+      <div class="scheme-swatches">${swatches}</div>
+      <div class="scheme-name" style="color:${textColor}">${s.name}</div>
+      <div class="scheme-desc" style="color:${descColor}">${s.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('btnColorScheme').addEventListener('click', () => {
+  renderSchemeGrid();
+  openModal('modalColorScheme');
+});
+
+// ===================== INIT =====================
+fullRender();
+
+// Auto-enter edit mode hint after 1s
+setTimeout(() => {
+  document.querySelector('.edit-hint').style.display = 'block';
+  setTimeout(() => { document.querySelector('.edit-hint').style.display = ''; }, 4000);
+}, 800);
+</script>
+</body>
+</html>
